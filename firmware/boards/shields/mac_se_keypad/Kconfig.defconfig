@@ -1,0 +1,6 @@
+if SHIELD_MAC_SE_KEYPAD
+
+config ZMK_KEYBOARD_NAME
+    default "Mac SE Keypad"
+
+endif

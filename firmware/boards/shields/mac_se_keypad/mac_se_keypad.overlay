@@ -1,0 +1,66 @@
+#include <dt-bindings/zmk/matrix_transform.h>
+
+// Each switch connects its own pin to ground. Pin numbers are the Pro Micro ones, which are not what's printed on
+// the nice!nano (it prints the chip's names, such as 017 for pin 2). See the wiring table in PLAN.md.
+// Pins 10 and 16 are left alone: they double as the chip's NFC antenna pins, and this build does not free them.
+
+/ {
+    chosen {
+        zmk,kscan = &kscan0;
+        zmk,matrix-transform = &transform0;
+    };
+
+    kscan0: kscan {
+        compatible = "zmk,kscan-gpio-direct";
+        wakeup-source;
+        input-gpios
+            // top row: left, magnifier, right
+            = <&pro_micro 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            , <&pro_micro 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            , <&pro_micro 4 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            // moon, radar, airport
+            , <&pro_micro 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            , <&pro_micro 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            , <&pro_micro 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            // clip art, toasters, next
+            , <&pro_micro 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            , <&pro_micro 9 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            , <&pro_micro 21 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            // happy mac, bomb, sleep
+            , <&pro_micro 20 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            , <&pro_micro 19 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            , <&pro_micro 18 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            // knob press
+            , <&pro_micro 15 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            // under the knob: trash, watch (P1.01, a pin in the middle of the board)
+            , <&pro_micro 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            , <&gpio1 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
+            ;
+    };
+
+    transform0: matrix_transform {
+        compatible = "zmk,matrix-transform";
+        rows = <1>;
+        columns = <15>;
+        map = <
+            RC(0,0) RC(0,1)  RC(0,2)
+            RC(0,3) RC(0,4)  RC(0,5)
+            RC(0,6) RC(0,7)  RC(0,8)  RC(0,13)
+            RC(0,9) RC(0,10) RC(0,11) RC(0,14)
+            RC(0,12)
+        >;
+    };
+
+    knob: encoder {
+        compatible = "alps,ec11";
+        a-gpios = <&pro_micro 14 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+        b-gpios = <&pro_micro 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+        steps = <80>;    // 4 per click on a 20-click encoder; check the datasheet
+    };
+
+    sensors {
+        compatible = "zmk,keymap-sensors";
+        sensors = <&knob>;
+        triggers-per-rotation = <20>;
+    };
+};

@@ -1,5 +1,6 @@
-# PlatformIO
-.pio/
+# Firmware builds
+firmware/build/
+*.uf2
 
 # Printer output
 *.gcode
@@ -7,6 +8,12 @@
 
 # Apple's icons and fonts
 *.npz
+macicons/
+
+# OpenSCAD exports
+case/out/
+*.stl
+*.3mf
 
 # Scratch
 temp/

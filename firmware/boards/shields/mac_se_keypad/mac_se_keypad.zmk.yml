@@ -1,0 +1,9 @@
+file_format: "1"
+id: mac_se_keypad
+name: Mac SE Keypad
+type: shield
+url: https://github.com/andyhomecode/mac-se-keyboard
+requires: [pro_micro]
+features:
+  - keys
+  - encoder

@@ -1,0 +1,50 @@
+MAC SE KEYPAD: NEXT STEPS                                    2026-12-23
+
+Where it stands: layout A is chosen (14 keys, knob on the right). The test
+keycaps are ready to print. The firmware compiles but hasn't run on a board.
+The matching change in mac-se-monitor/PLAN.md is not committed yet.
+Design, wiring and decisions are in PLAN.md.
+
+
+1. ORDER PARTS
+   [ ] nice!nano v2 or compatible (nRF52840, USB-C, LiPo charging).
+       It must have the hole for pin P1.01 in the middle of the board.
+   [ ] 14 MX tactile switches, plus a few spares
+   [ ] EC11 rotary encoder with push switch, 20 clicks per turn
+   [ ] Protected 3.7 V LiPo battery, 500 to 1000 mAh
+   [ ] Small slide switch, rubber feet, screws, thin wire
+   [ ] Platinum gray and black PLA, if you don't have them
+
+2. PRINT THE TWO TEST KEYCAPS (can be done now)
+   Files, in case/out/:
+     test16-icon.stl  test16-cap.stl    simplified 16 x 16 icon
+     test32-icon.stl  test32-cap.stl    original 32 x 32 icon
+   If they're missing, run: python3 case/build.py --test
+   [ ] In PrusaSlicer, load each icon and cap pair as one object with two
+       parts, and give the parts different extruders
+   [ ] Set M600 as the tool change, and the first layer to 0.2 mm
+   [ ] Start with black. Change to gray when it pauses.
+   [ ] Choose an icon size: 16 x 16 or 32 x 32
+   [ ] Try the fit on a switch. Too tight: raise stem_gap in
+       case/keycap.scad. Too loose: lower it.
+
+3. BREADBOARD (when the parts arrive)
+   [ ] Check the battery's polarity against the board before connecting it
+   [ ] Build the firmware (command in PLAN.md) and load it. The build tools
+       were in a temporary folder, so they may need downloading again.
+   [ ] Wire two switches, pair with a computer, and check with evtest
+   [ ] Add the knob, then the rest of the keys
+   [ ] Check that it reconnects after being switched off and on
+
+4. RANGE AND BATTERY
+   [ ] Use it from where it will sit, paired with the thinkcentre
+   [ ] Measure the battery drain, then decide on deep sleep
+
+5. CASE, THEN FINISH
+   [ ] Measure the real parts, then design the case around them
+   [ ] Print all the caps, wire it up and assemble it
+
+TO DECIDE, NO RUSH
+   [ ] Jobs for Happy Mac, Bomb, Trash and Watch
+   [ ] What Left, Right, Magnifier and the knob do in each scene
+   [ ] Whether to redraw the toaster icon, which is hard to read
