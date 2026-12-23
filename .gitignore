@@ -1,0 +1,13 @@
+# PlatformIO
+.pio/
+
+# Printer output
+*.gcode
+*.bgcode
+
+# Apple's icons and fonts
+*.npz
+
+# Scratch
+temp/
+.DS_Store
