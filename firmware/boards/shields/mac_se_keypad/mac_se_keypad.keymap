@@ -4,29 +4,40 @@
 #include <dt-bindings/zmk/outputs.h>
 
 / {
+    behaviors {
+        // Tap for a key, or hold for half a second for a layer. ZMK's own &lt waits only 0.2 seconds, which a slow press could reach.
+        long_press: long_press {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <500>;
+            bindings = <&mo>, <&kp>;
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
-        // The codes must match the table in PLAN.md. The knob repeats the top row but can be changed on its own.
+        // The codes must match the table in PLAN.md. Every control sends its own code.
         keys {
             bindings = <
                 &kp F20  &kp F21  &kp F22    // left, magnifier, right
                 &kp F13  &kp F14  &kp F15    // moon, radar, airport
                 &kp F16  &kp F17  &kp F18  &kp K_EXECUTE    // clip art, toasters, next, trash
-                &kp F23  &kp F24  &kp F19  &kp K_SELECT     // happy mac, bomb, sleep, watch
-                &lt 1 F21                    // knob: tap for magnifier, hold for the settings below
+                &kp F23  &kp F24  &kp F19  &long_press 1 K_SELECT    // happy mac, bomb, sleep, power (hold for the settings below)
+                &kp K_MENU                   // knob pressed
             >;
-            sensor-bindings = <&inc_dec_kp F22 F20>;    // clockwise, counterclockwise
+            sensor-bindings = <&inc_dec_kp K_AGAIN K_STOP>;    // turned right, turned left
         };
 
-        // While the knob is held down
+        // While Power is held down
         settings {
             bindings = <
                 &bt BT_SEL 0  &out OUT_TOG  &bt BT_SEL 1    // host 1, USB or Bluetooth, host 2
                 &none         &none         &none
                 &none         &none         &none          &none
-                &none         &bootloader   &bt BT_CLR     &none    // bomb: load new firmware, sleep: forget this host
-                &trans
+                &none         &bootloader   &bt BT_CLR     &trans   // bomb: load new firmware, sleep: forget this host
+                &none
             >;
         };
     };

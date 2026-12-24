@@ -1,7 +1,8 @@
 MAC SE KEYPAD: NEXT STEPS                                    2026-12-23
 
 Where it stands: layout A is chosen (14 keys, knob on the right). The test
-keycaps are ready to print. The firmware compiles but hasn't run on a board.
+keycaps are ready to print. The firmware compiled before the latest key changes
+(knob codes, Power key) but needs a new build, and hasn't run on a board.
 The outside of the case is designed.
 Design, wiring and decisions are in PLAN.md.
 
@@ -48,6 +49,6 @@ Design, wiring and decisions are in PLAN.md.
    [ ] Print all the caps, wire it up and assemble it
 
 TO DECIDE, NO RUSH
-   [ ] Jobs for Happy Mac, Bomb, Trash and Watch
+   [ ] Jobs for Happy Mac, Bomb and Trash, and how Power differs from Sleep
    [ ] What Left, Right, Magnifier and the knob do in each scene
    [ ] Whether to redraw the toaster icon, which is hard to read

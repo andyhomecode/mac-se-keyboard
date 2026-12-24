@@ -1,11 +1,11 @@
 # Plan and notes
 
 Last updated 2026-12-23. Nothing is built yet. The test keycaps are ready to print, the outside of the case is
-designed and approved, and the firmware compiles but hasn't run on a board. Next steps are in [todo.txt](todo.txt).
+designed and approved, and the firmware is written but hasn't run on a board. It compiled before the knob and Power changes, not yet since. Next steps are in [todo.txt](todo.txt).
 
 ## What it does
 
-It's a small battery-powered Bluetooth LE keypad with 14 keys and a knob, in the style of the Mac SE. Each key sends its own code, mostly F13 to F24.
+It's a small battery-powered Bluetooth LE keypad with 14 keys and a knob, in the style of the Mac SE. Every key and knob action sends its own code, mostly F13 to F24.
 It knows nothing about scenes: the Mac SE server decides what each key means. Almost nothing else uses those codes, so
 they won't clash with typing.
 
@@ -24,18 +24,20 @@ they won't clash with typing.
 | Happy Mac | F23 | Not assigned |
 | Bomb | F24 | Not assigned |
 | Trash | Execute (HID 0x74, `KEY_OPEN` on Linux) | Not assigned |
-| Watch | Select (HID 0x77, `KEY_FRONT` on Linux) | Not assigned |
-| Knob, turned | F20 and F22 | Same as Left and Right |
-| Knob, pressed | F21 | Same as Magnifier |
+| Power | Select (HID 0x77, `KEY_FRONT` on Linux) | Power on/off, details to be decided |
+| Knob, turned left | Stop (HID 0x78, `KEY_STOP` on Linux) | Not assigned |
+| Knob, turned right | Again (HID 0x79, `KEY_AGAIN` on Linux) | Not assigned |
+| Knob, pressed | Menu (HID 0x76, `KEY_PROPS` on Linux) | Not assigned |
 
 This table is the whole agreement with the display project, `mac-se-monitor`, which is separate. Reading the keys and acting on
 them is that project's job.
 
-The knob and the top row are set separately in the firmware, so either can change. All of F13 to F24 are used, so a new
-function needs a code outside that range, as Trash and Watch do.
+No two controls share a code, and the knob sends one key press per click. All of F13 to F24 are used, so a new
+function needs a code outside that range, as Trash, Power and the knob do.
 
-Hold the knob down for the settings: Left picks Bluetooth host 1, Right picks host 2, Magnifier switches between USB
+Hold Power for half a second for the settings, and keep holding it: Left picks Bluetooth host 1, Right picks host 2, Magnifier switches between USB
 and Bluetooth, Sleep forgets the current host, and Bomb restarts the board to load firmware.
+A shorter press sends Power's code when you let go. A long one sends nothing by itself.
 
 Only the chosen host gets the keys. It doesn't switch by itself between the thinkcentre and the ESP32 inside the Mac.
 
@@ -58,7 +60,7 @@ chip's name in brackets, which is what the nice!nano prints (017 means P0.17).
 | Left 2 (017) | Magnifier 3 (020) | Right 4 (022) | Knob |
 | Moon 5 (024) | Radar 6 (100) | Airport 7 (011) | |
 | Clip Art 8 (104) | Toasters 9 (106) | Next 21 (031) | Trash 0 (008) |
-| Happy Mac 20 (029) | Bomb 19 (002) | Sleep 18 (115) | Watch, in the middle of the board (101) |
+| Happy Mac 20 (029) | Bomb 19 (002) | Sleep 18 (115) | Power, in the middle of the board (101) |
 
 Knob: press 15 (113), A 14 (111), B 1 (006), common to ground. Avoid 10 and 16, which are also the chip's NFC pins.
 Free: 102 and 107, in the middle of the board.
@@ -114,7 +116,7 @@ west build -s zmk/app -b nice_nano_v2 -- -DSHIELD=mac_se_keypad \
   -DZMK_CONFIG=<this repo>/firmware/config -DZMK_EXTRA_MODULES=<this repo>/firmware
 ```
 
-Double-tap reset (or hold the knob and press Bomb), then copy `build/zephyr/zmk.uf2` to the drive that appears.
+Double-tap reset (or hold Power and press Bomb), then copy `build/zephyr/zmk.uf2` to the drive that appears.
 
 ## Open questions
 
@@ -131,7 +133,9 @@ Double-tap reset (or hold the knob and press Bomb), then copy `build/zephyr/zmk.
 - **Battery, not a cord** (2026-12-23). So the board is an nRF52840, which uses far less power than the spare ESP32-S3, and
   the firmware is ZMK.
 - **Equal-size keys, Mac SE style, for a desk** (2026-12-23). Sleep is no longer a wide key.
-- **Top row for moving within a display, plus a knob on the right that does the same** (2026-12-23).
+- **Top row for moving within a display, plus a knob on the right** (2026-12-23). The knob first repeated the top row's codes.
+- **Every control sends its own code** (2026-12-23), at the display project's request, so the knob got three new ones.
+- **The bottom right key is Power, and holding it opens the settings** (2026-12-23). It was Watch, and the settings were on the knob.
 - **Layout A: 14 keys, two of them under the knob** (2026-12-23).
 - **Case shaped like the Apple Standard Keyboard, after the ASK60** (2026-12-23), replacing a flat wedge that didn't look like one.
   The key rows follow its curve, the knob is centered beside the top two rows, and there's no badge.

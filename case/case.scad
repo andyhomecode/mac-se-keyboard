@@ -19,7 +19,7 @@ slope = 16.5;         // steepness at the back edge, in degrees; the front edge 
 keys = [["left", "magnifier", "right"],
         ["moon", "radar", "airport"],
         ["clipart", "toasters", "next", "trash"],
-        ["happymac", "bomb", "sleep", "watch"]];
+        ["happymac", "bomb", "sleep", "power"]];
 knob_d = 22;
 knob_h = 13;
 
