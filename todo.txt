@@ -2,7 +2,8 @@ MAC SE KEYPAD: NEXT STEPS                                    2026-12-23
 
 Where it stands: layout A is chosen (14 keys, knob on the right). The test
 keycaps are ready to print. The firmware compiles but hasn't run on a board.
-The matching change in mac-se-monitor/PLAN.md is not committed yet.
+The outside of the case is designed. The matching change in
+mac-se-monitor/PLAN.md was not committed as of this date.
 Design, wiring and decisions are in PLAN.md.
 
 
@@ -41,7 +42,10 @@ Design, wiring and decisions are in PLAN.md.
    [ ] Measure the battery drain, then decide on deep sleep
 
 5. CASE, THEN FINISH
-   [ ] Measure the real parts, then design the case around them
+   The outside shape is in case/case.scad, pictured in case/case.png.
+   [ ] Measure the real parts, then design the inside around them
+   [ ] Decide how the case splits for printing
+   [ ] Print a small test piece to check the gaps around the keys
    [ ] Print all the caps, wire it up and assemble it
 
 TO DECIDE, NO RUSH

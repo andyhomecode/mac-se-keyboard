@@ -1,7 +1,7 @@
 # Plan and notes
 
-Last updated 2026-12-23. Nothing is built yet. The test keycaps are ready to print, and the firmware compiles but hasn't
-run on a board.
+Last updated 2026-12-23. Nothing is built yet. The test keycaps are ready to print, the outside of the case is
+designed and approved, and the firmware compiles but hasn't run on a board. Next steps are in [todo.txt](todo.txt).
 
 ## What it does
 
@@ -63,6 +63,26 @@ chip's name in brackets, which is what the nice!nano prints (017 means P0.17).
 Knob: press 15 (113), A 14 (111), B 1 (006), common to ground. Avoid 10 and 16, which are also the chip's NFC pins.
 Free: 102 and 107, in the middle of the board.
 
+## Case
+
+`case/case.scad` has the outside shape, pictured in `case/case.png`. The inside waits for the real parts. About 107 x 101 mm, and
+34 mm tall at the back.
+
+The shape follows the [ASK60](https://www.thingiverse.com/thing:4013453) by 4sStylZ (public domain), a cut-down Apple
+Standard Keyboard. The same author made a [matching number pad](https://www.thingiverse.com/thing:4052241), the ASK10. What makes it look right:
+
+- A slab of even thickness (20 mm) that curves upward from front to back, not a flat wedge.
+- The key rows follow the curve, about 3 degrees more tilt per row, so every key stands the same height above the case. The ASK60's
+  don't: its plate is flat. So our switch plate is four flat strips with a slight bend between them, printed to shape.
+- A smaller ribbed foot, set back so the slab seems to float at the back. Its hollow is where the board and battery should go.
+- One well for all the keys, with a wide frame on three sides and a thin lip in front.
+- Soft 3 mm edges. No badge.
+
+The knob is centered beside the top two rows, midway between the keys and the edge of the case.
+
+The tightest gap between the keys and the frame is about 0.6 mm, so print a small test piece before the whole case. To check
+that nothing collides, run `openscad -o /tmp/x.stl -D 'show="collisions"' case/case.scad`: it should say the object is empty.
+
 ## Keycaps
 
 - `case/keycap.scad` is one cap, and `case/icons.scad` holds the 16 x 16 icons. `case/build.py` exports both parts to `case/out/`.
@@ -81,8 +101,8 @@ Free: 102 and 107, in the middle of the board.
 - [ ] **2. Breadboard.** The board and two switches pair with a computer, then the knob, then all the keys. Check with `evtest`.
       *Done when:* it reconnects by itself after being switched off and on.
 - [ ] **3. Range and battery test.** Use it from where it will sit, and measure the battery drain.
-- [ ] **4. Case.** Design it around the real parts: a sloped wedge with rubber feet, the battery in the
-      tall back, a USB-C opening and power switch, and nothing metal near the antenna.
+- [ ] **4. Case.** Design the inside around the real parts: switch plate, board and battery in the foot, rubber
+      feet, a USB-C opening and power switch, and nothing metal near the antenna.
 - [ ] **5. All the caps, wiring and assembly.**
 
 ## Firmware
@@ -100,6 +120,7 @@ Double-tap reset (or hold the knob and press Bomb), then copy `build/zephyr/zmk.
 
 - 16 x 16 or 32 x 32 icons?
 - Which switches?
+- How does the case split for printing? The curved underside probably needs supports or a separate foot.
 - Deep sleep saves battery but loses the first key press. It's off until we've measured the drain.
 
 ## Decisions
@@ -111,5 +132,6 @@ Double-tap reset (or hold the knob and press Bomb), then copy `build/zephyr/zmk.
   the firmware is ZMK.
 - **Equal-size keys, Mac SE style, for a desk** (2026-12-23). Sleep is no longer a wide key.
 - **Top row for moving within a display, plus a knob on the right that does the same** (2026-12-23).
-- **Layout A: 14 keys, two of them under the knob** (2026-12-23), about 94 x 110 mm. Mock-ups of it and the two we passed over
-  are in `case/layouts.scad`, pictured in `case/layouts.png`.
+- **Layout A: 14 keys, two of them under the knob** (2026-12-23).
+- **Case shaped like the Apple Standard Keyboard, after the ASK60** (2026-12-23), replacing a flat wedge that didn't look like one.
+  The key rows follow its curve, the knob is centered beside the top two rows, and there's no badge.

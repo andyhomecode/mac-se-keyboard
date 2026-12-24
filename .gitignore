@@ -10,6 +10,9 @@ firmware/build/
 *.npz
 macicons/
 
+# Downloaded reference models
+*.zip
+
 # OpenSCAD exports
 case/out/
 *.stl
