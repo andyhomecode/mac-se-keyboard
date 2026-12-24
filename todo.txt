@@ -2,8 +2,7 @@ MAC SE KEYPAD: NEXT STEPS                                    2026-12-23
 
 Where it stands: layout A is chosen (14 keys, knob on the right). The test
 keycaps are ready to print. The firmware compiles but hasn't run on a board.
-The outside of the case is designed. The matching change in
-mac-se-monitor/PLAN.md was not committed as of this date.
+The outside of the case is designed.
 Design, wiring and decisions are in PLAN.md.
 
 

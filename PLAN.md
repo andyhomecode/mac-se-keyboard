@@ -28,8 +28,8 @@ they won't clash with typing.
 | Knob, turned | F20 and F22 | Same as Left and Right |
 | Knob, pressed | F21 | Same as Magnifier |
 
-This table is the whole agreement between the two projects. The same table is in `mac-se-monitor`'s `PLAN.md` ("The
-keyboard"), so change both together. Reading the keys and acting on them is that project's job.
+This table is the whole agreement with the display project, `mac-se-monitor`, which is separate. Reading the keys and acting on
+them is that project's job.
 
 The knob and the top row are set separately in the firmware, so either can change. All of F13 to F24 are used, so a new
 function needs a code outside that range, as Trash and Watch do.
