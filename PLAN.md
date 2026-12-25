@@ -1,6 +1,6 @@
 # Plan and notes
 
-Last updated 2026-12-23. Nothing is built yet. The test keycaps are ready to print, the outside of the case is
+Last updated 2026-12-24. Nothing is built yet. The test keycaps are ready to print, the outside of the case is
 designed and approved, and the firmware is written but hasn't run on a board. It compiled before the knob and Power changes, not yet since. Next steps are in [todo.txt](todo.txt).
 
 ## What it does
@@ -41,13 +41,49 @@ A shorter press sends Power's code when you let go. A long one sends nothing by 
 
 Only the chosen host gets the keys. It doesn't switch by itself between the thinkcentre and the ESP32 inside the Mac.
 
+## New controls wanted (2026-12-25)
+
+What Andy wants now, instead of the 14 keys and one knob above. The layout is open: try several. Nothing here has been changed to match yet, so the
+table above, the wiring, the firmware, the case and the keycaps are all still the old design.
+
+**Two jog wheels that also press:**
+
+| Wheel | Turned | Pressed | Held for half a second |
+|---|---|---|---|
+| Apps | Goes through the folders, then the apps in one | Opens the one that's picked | Back one level |
+| Inside | Goes through what's in the app | Opens or closes the details | Back one level, but in the Stereo app it's the catalog of playlists |
+
+A hold is sent while the wheel's still down, and then nothing when it's let go, so a press can only be sent on release.
+
+**Six buttons:**
+
+| Button | What it's for |
+|---|---|
+| Power | Screen on or off |
+| Lock | Stay on the current app for an hour |
+| Play/Pause | Pauses the Sonos, or lets it go on (it was Info) |
+| Quiet | No alerts |
+| Mute | Sound on or off |
+| Screen Saver | Flying toasters, or others |
+
+That's 14 codes: turned left, turned right, pressed and held for each wheel, and one for each button. As before, every control sends its own, with one key press per
+click of a wheel. The display's web page has these controls already, to try out how they feel.
+
+To work out: the layouts, a second encoder (three more pins, and only two are free unless keys go), codes for the second wheel, which icon goes on each button, and where the
+settings go, since holding Power and pressing Left, Right, Magnifier, Sleep or Bomb uses keys that may not be there.
+
 ## Parts
 
-- **Board:** nice!nano v2 or compatible: nRF52840, USB-C, LiPo charging.
-- **Switches:** 14 MX tactile, plus spares. Exact model not chosen.
+- **Board:** nice!nano v2 (nRF52840, USB-C, LiPo charging). Ordered 2026-12-24.
+- **Switches:** 14 Outemu Silent Gray (tactile, 3-pin), plus spares. Wires are soldered straight to the pins, no sockets.
+  If they have a dustproof wall around the stem, check that the cap's post fits inside it (`stem_d`).
 - **Knob:** EC11 rotary encoder with a push switch and 20 clicks per turn. The knob itself is printed.
-- **Battery:** protected 3.7 V LiPo, about 500 to 1000 mAh, with a slide switch. Check its polarity before connecting it.
-- **Other:** rubber feet, screws, thin wire, platinum gray and black PLA.
+- **Battery:** 750 mAh LiPo and a battery connector for the board, ordered 2026-12-24. Still needs a slide switch. Check the
+  polarity before connecting it.
+- **Other:** rubber feet, screws, thin wire.
+- **PLA:** black for the icons, and one of these for the rest. Print a sample and compare it with the Mac in daylight first.
+  - Overture Matte PLA, Beige (listed as #E7EFD7), 1.75 mm: seems to match this Mac's yellowed case.
+  - Polar Filament [Retro Platinum](https://polarfilament.com/products/retro-platinum-pla-1kg-1): made to match Apple's original, unyellowed Platinum.
 - **Printer:** Prusa Mini+, one color, 180 mm bed.
 
 ### Wiring
@@ -98,6 +134,8 @@ that nothing collides, run `openscad -o /tmp/x.stl -D 'show="collisions"' case/c
 
 ## Steps
 
+Parts are ordered and due in early January 2027.
+
 - [ ] **1. Test keycaps.** Print the two from `build.py --test`. *Done when:* one fits a real switch (adjust `stem_gap`) and
       we've picked an icon size.
 - [ ] **2. Breadboard.** The board and two switches pair with a computer, then the knob, then all the keys. Check with `evtest`.
@@ -121,7 +159,6 @@ Double-tap reset (or hold Power and press Bomb), then copy `build/zephyr/zmk.uf2
 ## Open questions
 
 - 16 x 16 or 32 x 32 icons?
-- Which switches?
 - How does the case split for printing? The curved underside probably needs supports or a separate foot.
 - Deep sleep saves battery but loses the first key press. It's off until we've measured the drain.
 

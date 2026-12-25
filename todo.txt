@@ -1,4 +1,4 @@
-MAC SE KEYPAD: NEXT STEPS                                    2026-12-23
+MAC SE KEYPAD: NEXT STEPS                                    2026-12-24
 
 Where it stands: layout A is chosen (14 keys, knob on the right). The test
 keycaps are ready to print. The firmware compiled before the latest key changes
@@ -7,14 +7,18 @@ The outside of the case is designed.
 Design, wiring and decisions are in PLAN.md.
 
 
-1. ORDER PARTS
-   [ ] nice!nano v2 or compatible (nRF52840, USB-C, LiPo charging).
-       It must have the hole for pin P1.01 in the middle of the board.
-   [ ] 14 MX tactile switches, plus a few spares
-   [ ] EC11 rotary encoder with push switch, 20 clicks per turn
-   [ ] Protected 3.7 V LiPo battery, 500 to 1000 mAh
+1. ORDER PARTS (ordered, due early January 2027)
+   [x] nice!nano v2 (ordered 2026-12-24)
+   [x] 14 Outemu Silent Gray switches, plus spares
+   [x] EC11 rotary encoder with push switch, 20 clicks per turn
+   [x] 750 mAh LiPo battery and a battery connector for the board
+       (ordered 2026-12-24)
    [ ] Small slide switch, rubber feet, screws, thin wire
-   [ ] Platinum gray and black PLA, if you don't have them
+   [ ] Black PLA, if you don't have it
+   [ ] PLA for the case and caps, 1.75 mm, one of:
+         Overture Matte PLA, Beige: seems to match the Mac's yellowed color
+         Polar Filament Retro Platinum: Apple's original color
+   [ ] Print a sample and compare it with the Mac in daylight
 
 2. PRINT THE TWO TEST KEYCAPS (can be done now)
    Files, in case/out/:
