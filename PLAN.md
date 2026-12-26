@@ -3,6 +3,8 @@
 Last updated 2026-12-24. Nothing is built yet. The test keycaps are ready to print, the outside of the case is
 designed and approved, and the firmware is written but hasn't run on a board. It compiled before the knob and Power changes, not yet since. Next steps are in [todo.txt](todo.txt).
 
+There's a second device now, too, with a screen, a cord and Wi-Fi, and the same wheels and buttons: [CONSOLE.md](CONSOLE.md).
+
 ## What it does
 
 It's a small battery-powered Bluetooth LE keypad with 14 keys and a knob, in the style of the Mac SE. Every key and knob action sends its own code, mostly F13 to F24.
@@ -46,12 +48,15 @@ Only the chosen host gets the keys. It doesn't switch by itself between the thin
 What Andy wants now, instead of the 14 keys and one knob above. The layout is open: try several. Nothing here has been changed to match yet, so the
 table above, the wiring, the firmware, the case and the keycaps are all still the old design.
 
-**Two jog wheels that also press:**
+**[FROM_MONITOR_PROJECT.MD](FROM_MONITOR_PROJECT.MD) has the details** (updated 2026-12-26): what each control does on the display now, exactly when each code is
+sent, suggested codes and settings, and how to test it. Where it differs from the rest of this file, it's the newer one.
+
+**Two jog wheels that also press,** Apps on the left and Inside on the right:
 
 | Wheel | Turned | Pressed | Held for half a second |
 |---|---|---|---|
-| Apps | Goes through the folders, then the apps in one | Opens the one that's picked | Back one level |
-| Inside | Goes through what's in the app | Opens or closes the details | Back one level, but in the Stereo app it's the catalog of playlists |
+| Apps | Goes through all the apps, one at a time | Opens the one that's picked | What's pinned, or in the list of apps, the picked one's options |
+| Inside | Goes through what's in the app | Opens or closes the details | Back one level, or in some apps a box of choices |
 
 A hold is sent while the wheel's still down, and then nothing when it's let go, so a press can only be sent on release.
 
@@ -62,14 +67,14 @@ A hold is sent while the wheel's still down, and then nothing when it's let go, 
 | Power | Screen on or off |
 | Lock | Stay on the current app for an hour |
 | Play/Pause | Pauses the Sonos, or lets it go on (it was Info) |
-| Quiet | No alerts |
+| Quiet | Only emergencies, then no alerts at all, then all of them again |
 | Mute | Sound on or off |
 | Screen Saver | Flying toasters, or others |
 
 That's 14 codes: turned left, turned right, pressed and held for each wheel, and one for each button. As before, every control sends its own, with one key press per
 click of a wheel. The display's web page has these controls already, to try out how they feel.
 
-To work out: the layouts, a second encoder (three more pins, and only two are free unless keys go), codes for the second wheel, which icon goes on each button, and where the
+To work out: the layouts, a second encoder (the pins are there, since eight keys go), codes for the second wheel, which icon goes on each button, and where the
 settings go, since holding Power and pressing Left, Right, Magnifier, Sleep or Bomb uses keys that may not be there.
 
 ## Parts

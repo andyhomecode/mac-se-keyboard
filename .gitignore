@@ -21,3 +21,10 @@ case/out/
 # Scratch
 temp/
 .DS_Store
+
+# The console mockup: what is built from Apple's icons
+case/console-mockup/apple-icons.json
+case/console-mockup/index.html
+case/console-mockup/pictures/
+case/console-mockup/actual-size.pdf
+case/console-mockup/fold-up.pdf

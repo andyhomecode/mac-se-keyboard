@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Console mockup</title>
+<meta name="claude:search" content="A 3D mockup of a small console shaped like a short, shallow Macintosh SE a little over half as wide, with a six-key keyboard and two wheels pushed up against its front. Turn it around, put it beside a full-size Mac SE and a soda can, change the picture on its screen, or see it life size after matching a bank card.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=Hanken+Grotesk:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15191f);--ink:light-dark(#1b1f24,#eceae2);--soft:light-dark(#59616b,#a9afb8);--line:light-dark(#cfd4da,#38404a);--stage:#6f87a3;--on:light-dark(#1b1f24,#eceae2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding:16px}
+h1{font:500 clamp(32px,5vw,46px)/1.05 "EB Garamond",Garamond,serif;margin:8px 0 6px}
+h2{font:500 28px/1.1 "EB Garamond",Garamond,serif;margin:28px 0 8px}
+p{margin:0 0 10px;max-width:68ch}
+#stage{position:relative;height:min(72vh,760px);background:var(--stage);touch-action:none;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%}
+#say{position:absolute;left:16px;bottom:12px;right:16px;color:#fff;font-weight:600;pointer-events:none;text-shadow:0 1px 2px #0006}
+.still header,.still main{display:none}.still #stage{height:100vh}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.row>span{width:5em;color:var(--soft)}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--bg);border-color:var(--on)}
+:focus-visible{outline:3px solid #3b82d6;outline-offset:2px}
+input[type=range]{width:min(420px,100%);height:44px}
+table{border-collapse:collapse;width:100%;max-width:900px}
+td,th{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600}tbody th{font-weight:400;color:var(--soft)}
+@media(max-width:600px){table{font-size:14px}.row>span{width:100%}}
+</style></head><body>
+<header><h1>A little Mac SE</h1>
+<p>The real one at a little over half size, made shorter and shallower, with a keyboard pushed up against it. Drag to turn it, scroll or pinch to come closer.</p></header>
+<div id="stage"><div id="say">Loading the model…</div></div>
+<main>
+<div class="row" id="what"><span>Show</span></div>
+<div class="row" id="view"><span>From</span></div>
+<div class="row" id="pic"><span>Screen</span></div>
+<div class="row" id="far" hidden><span><label for="apart">Apart</label></span><input type="range" id="apart" min="0" max="1" step=".01" value="1"></div>
+<div id="fit" hidden><p><label for="mm">Hold a bank card against the white outline, and move this until they match. Then everything’s its real size. Drag to move it.</label></p>
+<input type="range" id="mm" min="2.4" max="9" step=".01"></div>
+<h2>Its size</h2>
+<table><tbody>
+<tr><th>Wide</th><td>5.3 in</td></tr>
+<tr><th>Tall</th><td>5.1 in</td></tr>
+<tr><th>Deep</th><td>5.2 in: 3.2 for the Mac, and 2.0 of keyboard in front of it</td></tr>
+<tr><th>Picture</th><td>3.5 × 2.3 in</td></tr>
+<tr><th>Wheels</th><td>1.1 in across</td></tr>
+</tbody></table>
+<p style="margin-top:14px">The keycaps are the standard size, 0.75 inch from one to the next. The Mac SE’s height, width and depth are Apple’s, and its shape is measured off a model of the SE/30 from Thingiverse. The rest is by eye, from photographs. What’s inside the console is from the makers’ drawings, not measured yet. The can is an ordinary 12-ounce one.</p>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three"
+import {OrbitControls} from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js"
+
+// Everything's in millimeters. x: right, y: up, z: toward you.
+const PICTURES = /*PICTURES*/{}
+const ICONS = /*ICONS*/{}
+const PARTS = /*PARTS*/{}                                   // from console.scad: the console's own shapes, whole and cut in half
+const KEYS = [["power", "lock", "play"], ["quiet", "mute", "saver"]]
+const PITCH = 19.05                                         // one key to the next, as on any keyboard
+// A real Mac SE. tuck: how far its skirt is set back. round: its front's corners. slant: where the slanted corner at the back starts, and how far below the top it ends.
+// bar: the handle, from back to front. scoop: how far below the top a hand goes in under it.
+const SE = {W: 246, H: 345, D: 277, foot: 42, lean: 5.5, tuck: 36, round: 6, slant: [-250, 64], bar: [-184, -98], scoop: 45, rib: 5.2,
+  frame: {top: 24, w: 208, h: 166, lift: 3, deep: 26, rim: [3.5, 9]}}      // the slope around the screen: how far down it starts, its size, how far in the glass is, and the black around the picture, in mm
+const OURS = {W: 134.2, H: 129.3, D: 82.4, foot: 24.9, lean: 5.5, screen: [52.45, 8.65], out: 50, front: 17, back: 23.3, wheel: 28, wheels: 46.8}    // as in console.scad. screen: its middle, up the front, and how far in
+
+const stage = document.getElementById("stage"), say = document.getElementById("say")
+const scene = new THREE.Scene()
+scene.background = new THREE.Color("#6f87a3")
+const paint = (color, rough = .75) => new THREE.MeshStandardMaterial({color, roughness: rough, side: THREE.DoubleSide})
+const CASE = paint("#d8d2c0"), INSIDE = paint("#b9b3a2"), CAP = paint("#e6e1d2"), WHEEL = paint("#aaa595"), DARK = paint("#2b2a27"), GROOVE = paint("#a39d8c"), BLACK = new THREE.MeshBasicMaterial({color: "#050505"})
+
+const add = (to, geometry, material, x = 0, y = 0, z = 0) => {
+  const m = new THREE.Mesh(geometry, material)
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true
+  to.add(m)
+  return m
+}
+const box = (to, w, h, d, material, x, y, z) => add(to, new THREE.BoxGeometry(w, h, d), material, x, y, z)
+
+function ring(w, h, r, n = 8) {                             // the points of a rounded rectangle, always as many
+  const out = []
+  for (const [sx, sy, from] of [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]])
+    for (let k = 0; k <= n; k++) {
+      const a = (from + 90 * k / n) * Math.PI / 180
+      out.push(new THREE.Vector2(sx * (w / 2 - r) + r * Math.cos(a), sy * (h / 2 - r) + r * Math.sin(a)))
+    }
+  return out
+}
+function loft(...rings) {                                   // a skin over [points, z], one after another
+  const at = [], index = [], n = rings[0][0].length
+  for (const [points, z] of rings) for (const p of points) at.push(p.x, p.y, z)
+  for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < n; i++) {
+    const a = k * n + i, b = k * n + (i + 1) % n
+    index.push(a, b, a + n, b, b + n, a + n)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3))
+  g.setIndex(index); g.computeVertexNormals()
+  return g
+}
+function side(points, r) {                                  // a side view with its corners rounded
+  const s = new THREE.Shape(), n = points.length, v = points.map(p => new THREE.Vector2(...p))
+  v.forEach((p, i) => {
+    const to = q => { const d = q.clone().sub(p); return p.clone().add(d.setLength(Math.min(r, d.length() / 2))) }
+    const a = to(v[(i + n - 1) % n]), b = to(v[(i + 1) % n])
+    i ? s.lineTo(a.x, a.y) : s.moveTo(a.x, a.y)
+    s.quadraticCurveTo(p.x, p.y, b.x, b.y)
+  })
+  return s
+}
+
+const drawn = (w, h, draw) => {
+  const c = document.createElement("canvas"); c.width = w; c.height = h
+  draw(c.getContext("2d"))
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+  return t
+}
+const icon = rows => drawn(320, 320, c => {
+  const n = 16, left = Math.floor((n - Math.max(...rows.map(r => r.length))) / 2), top = Math.floor((n - rows.length) / 2)
+  rows.forEach((r, y) => [...r].forEach((dot, x) => { if (dot == "#") c.fillRect((x + left) * 20, (y + top) * 20, 20, 20) }))
+})
+const SCREEN = new THREE.MeshBasicMaterial({color: "#eef3ff"})
+const loader = new THREE.TextureLoader(), textures = {}
+
+function key(to, name, x, z) {
+  const k = new THREE.Group()
+  k.rotation.x = -Math.PI / 2; k.position.set(x, .3, z)
+  add(k, loft([ring(18.1, 18.1, 1.4), 0], [ring(15.2, 15.2, 1.4), 8.3], [ring(14.4, 14.4, 1.2), 9]), CAP)
+  add(k, new THREE.ShapeGeometry(new THREE.Shape(ring(14.4, 14.4, 1.2))), CAP, 0, 0, 9)
+  add(k, new THREE.PlaneGeometry(11.5, 11.5), new THREE.MeshBasicMaterial({map: icon(ICONS[name]), transparent: true}), 0, 0, 9.08).castShadow = false
+  to.add(k)
+}
+function wheel(to, d, x, z, name) {
+  const points = [], n = 240
+  for (let k = 0; k < n; k++) { const a = k / n * 2 * Math.PI, r = d / 2 - 1 - .45 * (1 + Math.cos(a * 48)); points.push(new THREE.Vector2(r * Math.cos(a), r * Math.sin(a))) }
+  const w = new THREE.Group()
+  w.rotation.x = -Math.PI / 2; w.position.set(x, .3, z)
+  add(w, new THREE.ExtrudeGeometry(new THREE.Shape(points), {depth: 12, bevelSize: 1, bevelThickness: 1.4, bevelSegments: 3}), WHEEL)
+  const rows = ICONS[name], dots = rows.length, wide = (d - 3) * (name == "command" ? .5 : 0.81)       // the cuff just reaches the edge
+  const map = drawn(dots * 32, dots * 32, c => rows.forEach((r, y) => [...r].forEach((dot, x) => { if (dot == "#") c.fillRect(x * 32, y * 32, 32, 32) })))
+  add(w, new THREE.PlaneGeometry(wide, wide), new THREE.MeshBasicMaterial({map, transparent: true}), 0, 0, 13.5).castShadow = false
+  to.add(w)
+}
+
+function skirt(to, w, d, h, {rib, tuck}, open) {            // the foot: grooves all around, and every other one goes through, to let air in
+  const wall = 7.4, groove = 4.6, post = 9, lip = 7         // how thick it is, how deep a groove is, its corners, and what's left whole above and below an opening
+  for (const x of [-1, 1]) for (const z of [-tuck - post / 2, -tuck - d + post / 2]) {
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(ring(post, post, 2.5)), {depth: h, bevelEnabled: false})
+    g.rotateX(-Math.PI / 2); add(to, g, CASE, x * (w - post) / 2, 0, z)
+  }
+  for (const [long, x, z, turn, through] of [[w, 0, -tuck, 0, false], [w, 0, -tuck - d, Math.PI, open], [d, -w / 2, -tuck - d / 2, -Math.PI / 2, open], [d, w / 2, -tuck - d / 2, Math.PI / 2, open]]) {
+    const one = new THREE.Group(), room = long - 2 * post, n = Math.round((room / rib - .4) / 2) * 2 + 1, step = room / (n - .6), cut = step * .4
+    one.position.set(x, 0, z); one.rotation.y = turn; to.add(one)
+    for (let k = 0; k < n; k++) {                           // a groove, then a rib
+      const at = -room / 2 + k * step, thin = wall - groove, back = (tall, y) => box(one, cut + .2, tall, thin, GROOVE, at + cut / 2, y, -groove - thin / 2)
+      if (k < n - 1) box(one, step - cut, h, wall, [GROOVE, GROOVE, CASE, CASE, CASE, CASE], at + (step + cut) / 2, h / 2, -wall / 2)
+      if (through && k % 2) back(lip, lip / 2), back(lip, h - lip / 2)
+      else back(h, h / 2)
+    }
+  }
+  box(to, w - 2 * wall - 8, h - 2, d - 2 * wall - 8, BLACK, 0, h / 2, -tuck - d / 2)    // it's dark in there
+  box(to, w - 5, 5, d - 5, GROOVE, 0, h + 2, -tuck - d / 2)                             // no light through where it meets the case
+}
+function lettering(words) {
+  return drawn(1024, 160, c => { c.font = "500 128px 'EB Garamond', Garamond, serif"; c.fillStyle = "#3a3832"; c.setTransform(.82, 0, 0, 1, 0, 0); c.textAlign = "right"; c.fillText(words, 1024 / .82, 118) })
+}
+const STRIPES = ["#5ebd3e", "#5ebd3e", "#5ebd3e", "#5ebd3e", "#ffb900", "#ffb900", "#f78200", "#e23838", "#e23838", "#973999", "#009cdf"]
+function mac([pw, ph]) {                                    // a real one
+  const g = new THREE.Group(), {W, H, D, foot, lean, tuck, round, slant, bar, scoop, frame} = SE, t = lean * Math.PI / 180, P = (H - foot) / Math.cos(t), thick = 42
+  const shell = new THREE.Group(), s = 1; g.add(shell)
+
+  // The housing behind the front, measured off a model of the SE/30 (in macicons, "mac_se30_nano_dock"): the top slopes down to a slanted
+  // corner at the back, and a hand goes in there, under a bar, to carry it.
+  const seam = -P * Math.sin(t) - thick, high = z => H - 1 - (z - seam) * -.107 - 4, flush = W - 3, hand = 100
+  const full = [[-thick + 1, foot - 3], [seam + 1, high(seam)], [slant[0], high(slant[0])], [-D, H - slant[1]], [-D, foot - 3]]
+  const cheek = (flush - hand) / 2
+  for (const k of [-1, 1]) {
+    const half = new THREE.ExtrudeGeometry(side(full, 3), {depth: cheek - 6, bevelSize: 3, bevelThickness: 3, bevelSegments: 5, bevelOffset: -3, curveSegments: 6})
+    half.rotateY(-Math.PI / 2); half.translate(k * (flush / 2 - cheek / 2) + (cheek - 6) / 2, 0, 0)
+    add(shell, half, CASE)
+  }
+  const middle = new THREE.ExtrudeGeometry(side([full[0], full[1], [bar[0], high(bar[0])], [bar[0], high(bar[0]) - 13], [bar[1], high(bar[1]) - 21], [bar[1], H - scoop], full[3], full[4]], 2), {depth: hand + 6.02, bevelEnabled: false})
+  middle.rotateY(-Math.PI / 2); middle.translate(hand / 2 + 3.01, 0, 0)
+  add(shell, middle, CASE)
+  skirt(shell, flush, D - tuck, foot - 3, SE, true)
+
+  const face = new THREE.Group()                            // the front, leaning back
+  face.position.set(0, foot, 0); face.rotation.x = -t
+  shell.add(face)
+  const {w: ow, h: oh, deep, rim} = frame, oy = P - frame.top - oh / 2, iy = oy + frame.lift, iw = (pw + 2 * rim[0]) / s, ih = (ph + 2 * rim[1]) / s
+  const plate = new THREE.Shape(ring(W - 2 * round, P - 2 * round, 9)), hole = ring(ow + 2 * round, oh + 2 * round, 7 + round).reverse().map(p => new THREE.Vector2(p.x, p.y + oy - P / 2))
+  plate.holes.push(new THREE.Path(hole))
+  add(face, new THREE.ExtrudeGeometry(plate, {depth: thick - 2 * round, bevelSize: round, bevelThickness: round, bevelSegments: 6}), CASE, 0, P / 2, -thick + round)
+  const moved = (points, y) => points.map(p => new THREE.Vector2(p.x, p.y + y))
+  add(face, loft([moved(ring(ow + 1, oh + 1, 8), oy), -round], [moved(ring(iw, ih, 9), iy), -deep]), CASE)
+  add(face, new THREE.ShapeGeometry(new THREE.Shape(moved(ring(iw + 2, ih + 2, 9), iy))), BLACK, 0, 0, -deep - .2)
+  const glass = add(face, new THREE.PlaneGeometry(pw / s, ph / s), SCREEN, 0, iy, -deep + .3)
+  glass.castShadow = false
+
+  {                                                         // the grooves, the disk drive in one of them, and the badge
+    for (let k = 0; k < 5; k++) box(face, 190, 3.2, .6, GROOVE, 0, 50 + k * 11.5, .1)
+    box(face, 94, 6.5, .8, DARK, 38, 61.5, .2)
+    box(face, 4, 2.6, .8, DARK, 90, 61.5, .3)
+    const badge = drawn(ICONS.apple[0].length * 32, ICONS.apple.length * 32, c => ICONS.apple.forEach((r, y) => { c.fillStyle = STRIPES[y]; [...r].forEach((dot, x) => { if (dot == "#") c.fillRect(x * 32, y * 32, 32, 32) }) }))
+    const flat = (map, w, h, x, y) => add(face, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map, transparent: true}), x, y, .3).castShadow = false
+    flat(badge, 14, 14 * ICONS.apple.length / ICONS.apple[0].length, -86, 23)
+    flat(lettering("Macintosh SE"), 90, 14, 49, 21)
+  }
+
+  g.userData = {W, H, D, out: 0}
+  return g
+}
+
+// The console, from console.scad's parts. Each goes its own way when it's taken apart: right, up, and out through its front. Its name is at its right, unless it's at the left, or so far over its top
+const PIECES = {
+  front: ["Front", [0, 0, 132], {front: CASE, inserts_front: "brass"}, 10],
+  panel: ["Screen", [0, 0, 92], {panel: "glass"}, 24],
+  bracket: ["Bracket", [0, 0, 62], {bracket: CASE, inserts_bracket: "brass"}, 38],
+  tight: ["", [0, 0, 42], {screws_bracket: "steel"}],
+  housing: ["Housing", [0, 0, 0], {housing: CASE, inserts_housing: "brass"}, 52],
+  handle: ["", [0, 0, -75], {screws_handle: "steel"}],
+  caps: ["Keycaps and knobs", [0, -72, 0], {}],
+  switches: ["Switches", [0, -96, 0], {switches: "gray"}],
+  keytop: ["Top of the keyboard", [0, -120, 0], {keytop: CASE, inserts_keytop: "brass"}],
+  encoders: ["Knob encoders", [0, -146, 0], {encoders: "steel"}],
+  board: ["Computer and weights", [0, -112, 0], {board: "board", sockets: "steel", pins: "dark", weight: "iron"}, "left"],
+  base: ["Base", [0, -172, 0], {base: CASE}],
+  under: ["Screws", [0, -196, 0], {screws_base: "steel"}],
+}
+const STUFF = {brass: new THREE.MeshStandardMaterial({color: "#d9a72e", roughness: .35, metalness: .45}), steel: new THREE.MeshStandardMaterial({color: "#c3c7cc", roughness: .35, metalness: .45}), iron: paint("#737a84", .5),
+  glass: paint("#0a0a0b", .3), board: paint("#1d3a63", .5), dark: DARK, gray: paint("#6f7278")}
+const SLICED = paint("#d5673f")                             // where a printed part's been cut
+const CLIP = [new THREE.Plane(new THREE.Vector3(1, 0, 0), 0)]
+function shade(g) {                                         // flat faces stay flat, and only the rounded edges between them are smooth
+  const p = g.attributes.position.array, faces = [], areas = {}, at = {}, out = new Float32Array(p.length), v = k => new THREE.Vector3(p[k], p[k + 1], p[k + 2])
+  const spot = k => `${Math.round(p[k] * 100)},${Math.round(p[k + 1] * 100)},${Math.round(p[k + 2] * 100)}`
+  for (let k = 0; k < p.length; k += 9) {
+    const a = v(k), n = v(k + 3).sub(a).cross(v(k + 6).sub(a)), size = n.length() / 2
+    n.normalize()
+    const plane = [n.x, n.y, n.z].map(x => Math.round(x * 40)) + "," + Math.round(n.dot(a) * 4), f = {n, size, plane}
+    areas[plane] = (areas[plane] ?? 0) + size; faces.push(f)
+    for (let c = 0; c < 9; c += 3) (at[spot(k + c)] ??= []).push(f)
+  }
+  faces.forEach(f => f.flat = areas[f.plane] > 120)
+  faces.forEach((f, k) => { for (let c = 0; c < 9; c += 3) {
+    const near = at[spot(k * 9 + c)].filter(o => o.n.dot(f.n) > .82), flat = near.filter(o => o.flat), n = new THREE.Vector3()
+    if (f.flat || !near.length) n.copy(f.n)
+    else for (const o of flat.length ? flat : near) n.addScaledVector(o.n, o.size + 1e-6)
+    n.normalize().toArray(out, k * 9 + c)
+  } })
+  g.setAttribute("normal", new THREE.BufferAttribute(out, 3))
+}
+function shape(packed) {                                    // whole numbers, 200 to the mm, z up
+  const bytes = Uint8Array.from(atob(packed), c => c.charCodeAt(0)), n = new Int16Array(bytes.buffer), whole = [], sliced = []
+  for (let k = 0; k < n.length; k += 9) {
+    const to = n[k] || n[k + 3] || n[k + 6] ? whole : sliced
+    for (let v = k; v < k + 9; v += 3) to.push(n[v] / 200, n[v + 2] / 200, -n[v + 1] / 200)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute("position", new THREE.Float32BufferAttribute(whole.concat(sliced), 3))
+  shade(g)
+  g.addGroup(0, whole.length / 3, 0); g.addGroup(whole.length / 3, sliced.length / 3, 1)
+  return g
+}
+function console_() {
+  const g = new THREE.Group(), {W, H, D, foot, lean, screen, out, front, back, wheel: d, wheels} = OURS, t = lean * Math.PI / 180, a = Math.atan2(back - front, out - 1), mid = -6.5 - PITCH - 1
+  const pieces = {}, whole = [], halves = [], drawn = []
+  for (const [name, [words, way, made, put]] of Object.entries(PIECES)) {
+    const p = pieces[name] = new THREE.Group(); g.add(p)
+    for (const [part, stuff] of Object.entries(made)) for (const [k, list] of [[0, whole], [1, halves]]) {
+      const m = STUFF[stuff] ?? stuff
+      list.push(add(p, shape(PARTS[part][k]), [m, stuff == CASE ? SLICED : m]))
+    }
+    const [x, y, z] = way
+    p.userData = {words, put, way: new THREE.Vector3(x, y + z * Math.sin(t), z * Math.cos(t))}
+  }
+  const face = new THREE.Group(); face.position.y = foot; face.rotation.x = -t; pieces.panel.add(face)
+  const glass = add(face, new THREE.PlaneGeometry(88.3, 59), SCREEN, 0, screen[0], -screen[1]); glass.castShadow = false
+  const deck = new THREE.Group(); deck.position.set(0, front, out); deck.rotation.x = a; pieces.caps.add(deck)
+  KEYS.forEach((row, r) => row.forEach((name, k) => key(deck, name, (k - 1) * PITCH, mid + (r - .5) * PITCH)))
+  wheel(deck, d, -wheels, mid, "application"); wheel(deck, d, wheels, mid, "command")
+  for (const top of [face, deck]) top.traverse(o => { if (o.material) drawn.push(o.material) })
+  g.updateMatrixWorld(true)
+
+  const signs = new THREE.Group(); signs.name = "signs"; g.add(signs)
+  for (const [name, p] of Object.entries(pieces)) if (p.userData.words) {
+    const b = new THREE.Box3().setFromObject(p), sign = new THREE.Group(), {words, put} = p.userData, over = put > 0, left = put == "left"
+    const from = over ? new THREE.Vector3(60, b.max.y + 1, name == "housing" ? -34 : b.min.z + 2) : new THREE.Vector3(left ? b.min.x - 1 : b.max.x + 1, (b.min.y + b.max.y) / 2, left ? (b.min.z + b.max.z) / 2 : b.max.z - 6)
+    const to = over ? from.clone().setY(from.y + put) : from.clone().setX(left ? -84 : 84)
+    sign.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([from, to]), new THREE.LineBasicMaterial({color: "#fff"})))
+    for (const behind of [false, true]) {                   // it runs the other way when it's seen from behind
+      const ends = left != behind, s = new THREE.Sprite(new THREE.SpriteMaterial({map: drawn_(words, ends), depthTest: false}))
+      s.center.set(ends ? 1 : 0, .5); s.scale.set(80, 10, 1); s.position.copy(to); s.position.x += left ? -2 : 2; s.renderOrder = 9; s.userData = {behind}; sign.add(s)
+    }
+    sign.userData = p; signs.add(sign)
+  }
+  g.userData = {W, H, D, out, a, front, mid, middle: glass.getWorldPosition(new THREE.Vector3()),
+    apart(k) { for (const p of Object.values(pieces)) p.position.copy(p.userData.way).multiplyScalar(k); signs.children.forEach(s => s.position.copy(s.userData.position)); signs.visible = k > .55; g.position.y = 200 * k },
+    open(yes) { whole.forEach(m => m.visible = !yes); halves.forEach(m => m.visible = yes); for (const m of drawn) { m.clippingPlanes = yes ? CLIP : null; m.clipShadows = true; m.needsUpdate = true } }}
+  g.userData.apart(0); g.userData.open(false)
+  return g
+}
+const drawn_ = (words, left) => drawn(1024, 128, c => { c.textAlign = left ? "right" : "left"; c.font = "600 76px 'Hanken Grotesk', sans-serif"; c.fillStyle = "#fff"; c.fillText(words, left ? 1024 : 0, 90) })
+function can() {
+  const g = new THREE.Group(), tin = new THREE.MeshStandardMaterial({color: "#c9ccd0", roughness: .35, metalness: .6})
+  add(g, new THREE.LatheGeometry([[25, 0], [33, 6], [33, 108], [27, 120], [26, 122], [24, 119], [0, 119]].map(p => new THREE.Vector2(...p)), 64), tin)
+  add(g, new THREE.CylinderGeometry(33.15, 33.15, 98, 64, 1, true), paint("#b5322c", .45), 0, 57)
+  add(g, new THREE.CylinderGeometry(33.3, 33.3, 12, 64, 1, true), paint("#f1eee6", .45), 0, 57)
+  return g
+}
+function ruler(w, words) {                                  // how wide it is, on the desk in front of it
+  const g = new THREE.Group(), white = new THREE.MeshBasicMaterial({color: "#fff"})
+  for (const [a, b, x] of [[w, 1, 0], [1, 9, -w / 2], [1, 9, w / 2]]) add(g, new THREE.PlaneGeometry(a, b), white, x, 0, 0).castShadow = false
+  const map = drawn(1024, 160, c => { c.font = "600 104px 'Hanken Grotesk', sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText(words, 512, 112) })
+  add(g, new THREE.PlaneGeometry(128, 20), new THREE.MeshBasicMaterial({map, transparent: true}), 0, -14, 0).castShadow = false
+  g.rotation.x = -Math.PI / 2
+  return g
+}
+
+const desk = add(scene, new THREE.PlaneGeometry(8000, 8000), new THREE.ShadowMaterial({opacity: .28})); desk.rotation.x = -Math.PI / 2; desk.castShadow = false
+scene.add(new THREE.HemisphereLight("#ffffff", "#8b93a0", 1.9))
+const sun = new THREE.DirectionalLight("#fff6e6", 2.3)
+sun.position.set(-320, 620, 480); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0006; sun.shadow.normalBias = .6
+Object.assign(sun.shadow.camera, {left: -600, right: 600, top: 600, bottom: -600, far: 2000}); scene.add(sun)
+
+const parts = {console: console_(), se: mac([180.6, 120.7]), can: can()}
+const rulers = {console: ruler(134.2, "5.3 inches wide"), se: ruler(246, "9.7 inches wide")}
+for (const [name, r] of Object.entries(rulers)) { r.position.set(0, .3, 14 + parts[name].userData.out); parts[name].add(r) }
+Object.values(parts).forEach(p => scene.add(p))
+const card = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring(85.6, 53.98, 3.2)), new THREE.LineBasicMaterial({color: "#fff"}))
+scene.add(card)
+
+const SHOW = {console: ["The console", {console: 0, can: 128}], open: ["Cut open", {console: 0}], apart: ["Taken apart", {console: 0}], se: ["With a Mac SE", {se: -165, console: 62, can: 186}]}
+const VIEW = {corner: ["A corner", [-.62, .52, 1]], front: ["The front", [0, .12, 1]], sitting: ["At a desk", [0, .62, 1]], side: ["The side", [-1, .1, .04]], above: ["Above", [0, 1, .02]], back: ["The back", [.6, .5, -1]], life: ["Life size", [0, 0, 1]]}
+const SAY = {console: "", open: "Cut down the middle. The orange is where the printed parts are cut", apart: "", se: "A real Mac SE, the console, and a soda can"}
+const state = {show: "console", view: "corner", pic: Object.keys(PICTURES)[0]}
+
+const renderer = new THREE.WebGLRenderer({antialias: true})
+renderer.localClippingEnabled = true
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+stage.prepend(renderer.domElement)
+const far = new THREE.PerspectiveCamera(26, 1, 10, 9000), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 4000)
+let camera = far, controls = null, mm = 96 / 25.4
+try { mm = +localStorage.getItem("px-per-mm") || mm } catch {}
+const slider = document.getElementById("mm"); slider.value = mm
+
+let due = false
+const draw = () => { if (!due) { due = true; requestAnimationFrame(() => { due = false; const signs = parts.console.getObjectByName("signs"); signs.traverse(o => { if (o.isSprite) o.visible = o.userData.behind == camera.position.z < 0 }); renderer.render(scene, camera) }) } }
+function size() {
+  const w = stage.clientWidth, h = stage.clientHeight
+  renderer.setSize(w, h, false)
+  far.aspect = w / h; far.updateProjectionMatrix()
+  Object.assign(flat, {left: -w / 2 / mm, right: w / 2 / mm, top: h / 2 / mm, bottom: -h / 2 / mm}); flat.updateProjectionMatrix()
+}
+function bounds(p) {                                        // without its labels, but with room for the ones on top
+  const signs = p.getObjectByName("signs"), b = new THREE.Box3()
+  signs?.removeFromParent(); b.setFromObject(p); if (signs) p.add(signs)
+  if (signs && state.show == "apart") b.max.y += 34
+  return b
+}
+function look() {                                           // put the camera where the buttons say
+  sun.position.z = state.view == "back" ? -480 : 480
+  const life = state.view == "life"
+  if (life && state.show != "console") state.show = "console"
+  document.getElementById("far").hidden = state.show != "apart"
+  parts.console.userData.open(state.show == "open")
+  desk.visible = state.show != "apart"
+  const on = SHOW[state.show][1], room = new THREE.Box3()
+  for (const [name, p] of Object.entries(parts)) {
+    p.visible = name in on && !(life && name == "can")
+    if (!p.visible) continue
+    const behind = name == "can" ? -70 : 0, aside = state.view == "side"             // from the side, one after another
+    p.position.set(aside ? 0 : on[name], 0, aside ? on[name] * (state.show == "se" ? 1.3 : .85) : behind)
+    if (name == "console") p.userData.apart(state.show == "apart" ? 1 : 0)
+    p.updateMatrixWorld(true); room.union(bounds(p))
+  }
+  Object.values(rulers).forEach(r => r.visible = !life && state.view != "side" && state.show != "apart" && state.show != "open")
+  card.visible = life
+  size()
+  const c = room.getCenter(new THREE.Vector3())
+  controls?.dispose()
+  camera = life ? flat : far
+  controls = new OrbitControls(camera, renderer.domElement)
+  controls.enableRotate = controls.enableZoom = !life
+  if (life) controls.mouseButtons.LEFT = THREE.MOUSE.PAN, controls.touches.ONE = THREE.TOUCH.PAN
+  else controls.maxPolarAngle = Math.PI / 2 - .01
+  camera.zoom = 1
+  const way = new THREE.Vector3(...VIEW[state.view][1]).normalize()
+  if (life) {
+    card.position.set(0, room.max.y + 34, 400)
+    c.y = room.max.y + 34 + 27 + 8 - stage.clientHeight / 2 / mm      // the card's at the top
+    camera.position.set(c.x, c.y, 1500)
+  } else {                                                  // as near as it can be with all of it in sight
+    const corners = []
+    for (const [name, p] of Object.entries(parts)) if (p.visible) {
+      const b = bounds(p)
+      for (let k = 0; k < 8; k++) corners.push(new THREE.Vector3(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z))
+    }
+    let away = 1500
+    for (let k = 0; k < 12; k++) {
+      camera.position.copy(c).addScaledVector(way, away); camera.lookAt(c); camera.updateMatrixWorld()
+      const seen = new THREE.Box3().setFromPoints(corners.map(p => p.clone().project(camera))), mid = seen.getCenter(new THREE.Vector3()), tan = Math.tan(far.fov * Math.PI / 360)
+      c.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion), mid.x * away * tan * far.aspect)
+      c.addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), mid.y * away * tan)
+      away *= Math.max((seen.max.x - seen.min.x) / 2, (seen.max.y - seen.min.y) / 2) / (state.show == "apart" ? .98 : .9)
+    }
+    camera.position.copy(c).addScaledVector(way, away)
+  }
+  controls.target.copy(c); controls.update(); controls.addEventListener("change", draw)
+  say.textContent = life ? "" : SAY[state.show]
+  document.getElementById("fit").hidden = !life
+  for (const row of ["what", "view", "pic"]) for (const b of document.querySelectorAll(`#${row} button`)) b.setAttribute("aria-pressed", b.dataset.is == state[row == "what" ? "show" : row])
+  document.getElementById("apart").value = 1
+  draw()
+}
+function picture() {
+  const t = textures[state.pic] ??= loader.load(PICTURES[state.pic], draw)
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+  SCREEN.map = t; SCREEN.needsUpdate = true
+}
+const buttons = (row, names, pick) => { for (const [is, words] of names) {
+  const b = document.createElement("button"); b.textContent = words; b.dataset.is = is; b.onclick = () => { pick(is); look() }
+  document.getElementById(row).append(b)
+} }
+buttons("what", Object.entries(SHOW).map(([k, v]) => [k, v[0]]), is => { state.show = is; if (state.view == "life" && is != "console") state.view = "corner" })
+buttons("view", Object.entries(VIEW).map(([k, v]) => [k, v[0]]), is => state.view = is)
+buttons("pic", Object.keys(PICTURES).map(k => [k, k]), is => { state.pic = is; picture() })
+const pull = document.getElementById("apart")
+pull.oninput = () => { parts.console.userData.apart(+pull.value); draw() }
+slider.oninput = () => { mm = +slider.value; try { localStorage.setItem("px-per-mm", mm) } catch {} size(); draw() }
+for (const word of location.hash.slice(1).split("-")) {     // such as #se-front
+  if (SHOW[word]) state.show = word
+  if (VIEW[word]) state.view = word
+  if (word == "still") document.body.classList.add("still")
+}
+picture(); look()
+const watcher = new ResizeObserver(() => { size(); draw() }); watcher.observe(stage)
+</script></body></html>
