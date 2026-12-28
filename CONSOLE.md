@@ -3,8 +3,8 @@
 2026-12-26. A plan. Andy has ordered the screen and the board. Nothing is built or tried. It's as well as the Bluetooth keypad in [PLAN.md](PLAN.md), not instead of it.
 
 A little Macintosh SE, 5.3 inches wide, with a tiny keyboard pushed up against it, all one piece, on one USB-C cord. It shows
-the same picture as the Mac SE, sent over Wi-Fi, and sends its two wheels and six buttons back the same way. What the controls do and when each is sent is in
-[FROM_MONITOR_PROJECT.MD](FROM_MONITOR_PROJECT.MD).
+the same picture as the Mac SE, sent over Wi-Fi, and sends its two wheels and six buttons back the same way. What the controls are called, when each is sent, and
+the stream of pictures are in the monitor project's [DESIGN.md](../mac-se-monitor/DESIGN.md#talking-to-the-server), under "Talking to the server". That's the only description, so don't copy it here.
 
 ## In short
 
@@ -45,18 +45,11 @@ chip, but the panel comes in more than one version, which has to be picked in it
                                        2 wheels, 6 buttons, a pin each
 ```
 
-- **Down:** `GET /stream.bin` is the picture, 512 x 342 with one bit a dot, as only what's changed. The Mac's own ESP32 and the server's web page use the same one, so if it works in a browser, the server's
-  side is right. It's one message after another: a letter, a length in two bytes (high one first), and that many bytes packed with zlib, which always unpack to 21,888.
-  - `K` is a whole picture: top row first, leftmost dot in the high bit, 1 for white. The first message is one, and then about one every 30 seconds.
-  - `C` is the dots to flip: XOR it with the picture you have. Do every one, in order, but only the latest has to be shown.
-  - A length of 0 means nothing's changed. It comes after 5 seconds without anything else, only to say the server's still there.
-  - **After 15 seconds with nothing, the connection is lost:** close it and connect again. The same goes for an unknown letter or a wrong size.
-  - It's little for Wi-Fi: in one minute (2026-12-26) about 0.07 Mbit/s, 0.22 in the busiest second, most messages under 500 bytes, up to 30 a second. A message can't be more than about 22 KB, so leave room for that.
-- `GET /screen.bin` is one whole picture without compression, 21,888 bytes. It's the easiest to begin with. `GET /stream` is PNGs, which this doesn't need.
-- **Up:** `POST /key/<name>`, with the names from the other file. No body. It answers 202. Send them **one at a time, in order,** from a queue of their own, so a slow one never
-  holds up the picture. The server closes the connection after each one.
-- **State:** `GET /status.json` once a second. When `off` is true, turn the backlight off. A black picture on a lit LCD still glows.
-- **When it's off,** let go of the stream as well. The server stops drawing when nobody's watching, and a key press wakes it.
+How all of that goes is in [DESIGN.md](../mac-se-monitor/DESIGN.md#talking-to-the-server). What it means for the console:
+
+- **Down:** it's little for Wi-Fi: in one minute (2026-12-26) about 0.07 Mbit/s, 0.22 in the busiest second, most messages under 500 bytes, up to 30 a second. A message can't be more than about 22 KB, so leave room for that.
+- **Backlight:** turn it off when the show's off. A black picture on a lit LCD still glows.
+- **Sound** comes down the same stream (since 2026-12-28), if the console asks for it. Whether it gets a speaker is open.
 
 **It shows what the Mac shows, and controls it** (Andy, 2026-12-26). There's one show, and everyone sees the same picture, so when the Mac's on, the console's wheels and buttons work it
 too. That needs no work. It has to run just as well with the Mac off. For now Power only blanks the picture on both. Switching the Mac itself
@@ -69,9 +62,12 @@ program, and don't assume there's only one. Farther away also means not on the h
 
 ESP-IDF, with Waveshare's `esp32_p4_nano` package for the screen. No LVGL: it's one picture, not an interface.
 
+The Wi-Fi, stream, sound and error parts are to be written once, for this and the Mac's own ESP32, in the monitor project (not started). What's special to the console is only the screen, the backlight and the controls.
+It's under "One design for every screen" in the same section of DESIGN.md.
+
 1. A task holds the stream, unpacks each message, flips what's changed, turns the picture and doubles the dots into a frame that isn't showing. Then it swaps them, so there's no tearing.
 2. If pictures come faster than they can be drawn, it still does every message's flips, but only draws the latest.
-3. A task reads the controls. The chip's pulse counters do the wheels, so no click is lost while it draws. Presses and holds follow the rules in the other file.
+3. A task reads the controls. The chip's pulse counters do the wheels, so no click is lost while it draws. Presses and holds follow the rules in DESIGN.md.
 4. If it loses the server (15 seconds with nothing from the stream) it keeps trying, and shows what's wrong on the screen, as Andy wants for the Mac's own ESP32:
    the Happy Mac while the server's starting, a hotspot with a QR code if there's no Wi-Fi, and the error itself for anything else.
 5. Updates over Wi-Fi, so it needn't be unplugged from its supply. The board's own USB port can be reached from the back as well.

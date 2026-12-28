@@ -161,6 +161,24 @@ west build -s zmk/app -b nice_nano_v2 -- -DSHIELD=mac_se_keypad \
 
 Double-tap reset (or hold Power and press Bomb), then copy `build/zephyr/zmk.uf2` to the drive that appears.
 
+## Wi-Fi instead of Bluetooth?
+
+Andy asked on 2026-12-26 what that would do to the battery. Nothing's decided, so the plan is still Bluetooth. These are estimates for the 750 mAh battery, not measurements:
+
+| | Battery life | First press |
+|---|---|---|
+| Wi-Fi, always fully on | 6 to 8 hours | Instant |
+| Wi-Fi, connected but dozing | 1 to 2 weeks | Nearly instant |
+| Wi-Fi, deep sleep after 30 seconds, picked up 20 times a day | 2 to 4 months | 0.3 to 1 second late, sometimes 2 or 3 |
+| Bluetooth, as planned | Several months | Nearly instant |
+
+- **For it:** presses go straight to the server, as the console's will (`POST /key/<name>`), with no pairing, from anywhere the Wi-Fi reaches.
+- **Against it:** the first press or turn after a nap lags. It also needs a different board and new firmware, since the nice!nano has no Wi-Fi and our ZMK setup is Bluetooth.
+- **If we do it:** an ESP32-S3 board with a battery charger and low sleep current, which the spare ones probably aren't. Remember the router's channel and use a fixed address, to reconnect fast.
+  Let the chip's small second processor count wheel clicks while the rest wakes. Pick encoders that rest with their contacts open, or they drain the battery. Being awake uses most of the power, so keep the wait before a nap short.
+- **Suggested:** stay with Bluetooth here, and let the [console](CONSOLE.md), which has a cord, be the Wi-Fi one. Switch only if Bluetooth doesn't reach.
+- **To find out now:** pair any Bluetooth keyboard with the thinkcentre and type from the couch. If it's only a bit short, try a USB Bluetooth adapter on an extension cord.
+
 ## Open questions
 
 - 16 x 16 or 32 x 32 icons?
